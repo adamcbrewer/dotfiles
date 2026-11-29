@@ -145,14 +145,7 @@ vetted vendor versions. The script pins its CLI and source commits, follows
 and removes only entries it previously managed. Vendor files and install state
 stay outside Git. Review the full package before adding a skill or changing a pin.
 
-Use `$go-stack` or `$rust-stack` in Codex; OpenCode has `/go-stack` and
-`/rust-stack`. With no task, they review the current branch's language changes,
-including uncommitted work. With a task, they select the relevant skills, keep
-decisions and edits in the main conversation, and report what was actually used.
-
-See [shared setup and checks](docs/shared-agent-skills.md),
-[Go setup and source reviews](agents/.agents/skills/go-stack/SETUP.md),
-and [Rust source reviews](agents/.agents/skills/rust-stack/SETUP.md).
+See [shared setup and checks](docs/shared-agent-skills.md).
 
 ### Shared agent instructions
 

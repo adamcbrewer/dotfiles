@@ -57,8 +57,6 @@ not a trigger. Briefly announce the selected passes and their reasons.
 | A consequential or disputed candidate finding needs deeper validation | `review-findings`: confirm, refute or leave the claim unresolved using local evidence; run after candidates exist. |
 | Auth, permissions, tenant ownership, untrusted input reaching sensitive operations, secrets, crypto, or changed deployment/build trust boundaries | `security-review`: trace affected input-to-sink and privilege paths, including removed protections. |
 | Changed test assertions, fixtures or mocks; failing/flaky tests; complex failure or concurrency cases needing test scrutiny | `test-analyzer`: assess whether tests exercise the changed behaviour and distinguish product defects from test/environment failures. |
-| Go source or Go build/dependency behaviour | Load `go-stack` before language review; use its routing table and caveats to select Go specialists for the affected mechanisms. |
-| Rust source or Cargo/toolchain behaviour | Load `rust-stack` before language review; use its routing table and caveats to select Rust specialists for the affected mechanisms. |
 | Next.js routing, server/client boundaries, caching, data loading or framework APIs | `next-best-practices`: review the affected framework behaviour against the project's version. |
 | React rendering, effects, state or data-flow changes with concrete correctness or performance risks | `vercel-react-best-practices`: inspect the affected paths; require behavioural evidence for findings. |
 | A focused existing check can resolve a candidate or verify changed behaviour | `verify-change`: plan/run justified checks within the assignment's execution scope. |
@@ -66,16 +64,14 @@ not a trigger. Briefly announce the selected passes and their reasons.
 The four local `review-*` specialists are self-contained inspection passes. They
 return proposed checks and missing evidence instead of invoking other skills or
 external tools/services. The coordinator assigns any justified execution separately.
-Their overlap with core and language guidance is deliberate: combine assignments
+Their overlap with the core review is deliberate: combine assignments
 where useful and ask for deeper tracing, not repeated general checklists. A
 failure-path pass needs a distinct question about affected failures or recovery;
 it is not a second general review or a mandatory parallel agent. Run it alongside
 core review only when the questions are independent and both inspect stable inputs.
 
-Language stacks supply their selection rules, project caveats and check constraints
-to this coordinator. Reuse completed scope/analysis and combine overlapping work;
-do not launch a nested full implementation or review workflow. Their restrictions
-on edits and checks still apply to their assignments.
+Apply project-specific review rules when selecting and assigning passes. Reuse
+completed analysis that still applies to the current scope and code snapshot.
 
 Load only selected skills and relevant references. Resolve paths through the skill
 catalog or shared discovery directory. Missing guidance is a named coverage limit:
@@ -132,7 +128,7 @@ alone does not validate a finding. Keep missing evidence explicitly unresolved.
 
 Return one report using the core finding format and the
 [shared stack report](../../references/stack-report.md). Incorporate verification
-handoffs and language/UX stack contributions without duplicate receipts.
+handoffs and specialist contributions without duplicate receipts.
 Report failed or missing passes as incomplete coverage, never a clean result.
 
 In the default review-and-fix mode, the coordinator applies supported in-scope
