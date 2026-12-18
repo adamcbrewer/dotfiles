@@ -90,6 +90,19 @@
           "id": "adam.order-stats"
         },
         {
+          "id": "io.github.villainru.panel-resources",
+          "refreshIntervalSec": 5,
+          "enabledMetrics": {
+            "cpu.load": true,
+            "cpu.temp": true,
+            "memory.ram": true,
+            "gpu.load": true,
+            "gpu.edge": true,
+            "gpu.hotspot": false,
+            "gpu.temp": false
+          }
+        },
+        {
           "id": "adam.codex-usage"
         },
         {
