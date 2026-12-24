@@ -14,13 +14,14 @@ dotfiles/
 ├── vim/            # -> ~/.vimrc, ~/.vim/
 ├── starship/       # -> ~/.config/starship.toml
 ├── bin/            # -> ~/.local/bin/
+├── browser-tools/  # -> ~/.local/bin/agent-browser and ~/.local/share/opencode-browser-tools/package{,-lock}.json
 ├── node/           # -> ~/.npmrc, ~/.yarnrc, ~/.bunfig.toml, ~/.config/{pnpm/config.yaml,aube/config.toml}
 ├── mise/           # -> ~/.config/mise/config.toml
 ├── vscode/         # -> ~/.config/Code/User/{settings,keybindings,snippets}
 ├── zed/            # -> ~/.config/zed/{settings,keymap,snippets}
 ├── gh/             # -> ~/.config/gh/config.yml
 ├── agents/         # -> ~/.agents/{AGENTS.md,skills/} and harness instruction links
-├── opencode/       # -> ~/.config/opencode/{opencode.json,cli.json,agents/,commands/,plugins/}
+├── opencode/       # -> ~/.config/opencode/{opencode.json,cli.json,commands/,plugins/}
 ├── herdr/          # -> ~/.config/herdr/config.toml
 ├── omarchy/        # -> ~/.config/omarchy/shell.json
 ├── hypr/           # -> ~/.config/hypr/{hyprland.lua,looknfeel.lua}
@@ -70,7 +71,7 @@ stow -t ~ -n -v fish
 - Tmux: Clone TPM to `~/.tmux/plugins/tpm`, then `prefix + I`
 - Git: Set user.name and user.email
 - Mise: Run `mise install` after stowing `mise`
-- Shared skills: Run `sync-opencode-skills` after stowing `bin` and `agents`; stow `opencode` for its native commands and agents
+- Shared skills: Stow `agents` for the local copies and stow `opencode` for its native commands
 - Herdr: Install Herdr and OpenCode, then run `herdr integration install opencode` after stowing `opencode`
 
 ## Theme
@@ -106,6 +107,14 @@ include machine-specific packages without first confirming the target machine.
 Never install `hypr-desktop` and `hypr-laptop` together because they target the
 same path.
 
+## Browser tools
+
+Use `stow --no-folding -t ~ browser-tools` for the optional local launcher and
+npm manifests. Keep `node_modules` outside Git. Follow the
+[README](README.md#local-browser-automation) and
+[npm security best practices](https://github.com/lirantal/npm-security-best-practices)
+when restoring or changing the CLI pin.
+
 ## Herdr Integration Ownership
 
 The `herdr` Stow package owns only `~/.config/herdr/config.toml`. Create `~/.config/herdr` first and use `stow --no-folding -t ~ herdr` so Herdr's logs, sockets, session state, and release state remain outside the repository. Herdr's OpenCode integration is generated separately by `herdr integration install opencode` in the stowed OpenCode plugin directory. The generated `herdr-agent-state.js` is ignored by Git, may be overwritten when Herdr installs or updates the integration, and must not be edited as repository-owned configuration.
@@ -134,24 +143,16 @@ Keep personal skills in `agents/.agents/skills/`. Stow links each whole
 package into `~/.agents/skills/` for OpenCode and Codex. Keep `~/.agents` and its
 `skills` directory real. The source directory is the list of personal skills.
 
-The skills CLI owns vendor packages; Omarchy owns its system links. Keep their
-names separate from personal skills. Before adding one, check existing links,
-the vendor manifest, lockfile and managed-name state. Use only the shared
-discovery path, without a second copy in OpenCode's skill directory.
+Keep reviewed community copies with the personal skills. Record the source
+commit and retain the licence and attribution. Update manually through Git.
+Keep Omarchy and Superwhisper links separate. Check existing paths for name
+collisions before adding skills. Keep project guidance in the owning checkout.
 
 OpenCode owns its commands, agents, models and permissions. Load shared skills
 by name; keep workflow defaults in the skill. For setup or invocation changes,
 read `docs/shared-agent-skills.md`.
 
-`bin/.local/bin/sync-opencode-skills` lists the vendor skills and pins the CLI
-version and source commits. It removes only skills it previously managed.
-Keep vendor content, `~/.agents/.skill-lock.json`, and
-`${XDG_STATE_HOME:-$HOME/.local/state}/sync-opencode-skills/` outside Stow and Git.
-
-Go/Rust stacks keep decisions and edits in the main conversation and delegate
-independent work. Follow their routing tables and `SETUP.md` caveats. Go's
-project-layout skill is for new projects only. Rust's setup records the Actionbook
-licence caveat. Go, Rust, UX and review stacks finish with the reporting contract in
+UX and review stacks finish with the reporting contract in
 `agents/.agents/references/stack-report.md`. `verify-change` provides their common
 verification handoff when checks are justified; reports stay in the conversation
 unless persistent evidence is requested or required by the project.
@@ -168,7 +169,7 @@ unexpected file/network access, excessive permissions, secret exposure, prompt
 injection and conflicts with project rules. Registry badges don't replace review.
 
 For vendor updates, compare both revisions and repeat the review before changing
-the pinned SHA. Keep floating branches, tags and `@latest` out of the manifest.
+the pinned SHA. Keep floating branches, tags and `@latest` out of source pins.
 For personal updates, preserve the `source` header and licences, restore the
 header if upstream removes it, and remove obsolete files, folders and references.
 
@@ -185,12 +186,4 @@ context, use native subagent tools and pass the skill paths or instructions.
 
 - `code-review` and `test-analyzer`: prefer delegated analysis and checks.
 - `simplify`: prefer a separate editing pass, then review and verify its changes.
-- `grill-me` and `retro`: keep user discussion in the main conversation. Run a
-  retrospective only when requested.
-- Go/Rust stacks: select skills from task/code evidence; keep decisions and edits
-  in the main conversation. Delegate independent research, planning and checks.
-- Architecture reviews: delegate research and alternative designs; keep the
-  report and grilling in the main conversation.
-- `grilling`: delegate fact-finding; keep decisions and questions in the main conversation.
-- `jellyfin-organiser`: delegate metadata research; keep file moves and
-  verification in the main conversation.
+- `grilling`: delegate fact-finding and keep decisions and questions in the main conversation.

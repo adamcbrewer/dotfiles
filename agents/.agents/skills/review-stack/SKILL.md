@@ -57,8 +57,8 @@ not a trigger. Briefly announce the selected passes and their reasons.
 | A consequential or disputed candidate finding needs deeper validation | `review-findings`: confirm, refute or leave the claim unresolved using local evidence; run after candidates exist. |
 | Auth, permissions, tenant ownership, untrusted input reaching sensitive operations, secrets, crypto, or changed deployment/build trust boundaries | `security-review`: trace affected input-to-sink and privilege paths, including removed protections. |
 | Changed test assertions, fixtures or mocks; failing/flaky tests; complex failure or concurrency cases needing test scrutiny | `test-analyzer`: assess whether tests exercise the changed behaviour and distinguish product defects from test/environment failures. |
-| Next.js routing, server/client boundaries, caching, data loading or framework APIs | `next-best-practices`: review the affected framework behaviour against the project's version. |
-| React rendering, effects, state or data-flow changes with concrete correctness or performance risks | `vercel-react-best-practices`: inspect the affected paths; require behavioural evidence for findings. |
+| Next.js routing, server/client boundaries, caching, data loading or framework APIs | Where available, use the project’s `next-best-practices` to review the affected framework behaviour against the project's version. |
+| React rendering, effects, state or data-flow changes with concrete correctness or performance risks | Where available, use the project’s `vercel-react-best-practices` to inspect the affected paths; require behavioural evidence for findings. |
 | A focused existing check can resolve a candidate or verify changed behaviour | `verify-change`: plan/run justified checks within the assignment's execution scope. |
 
 The four local `review-*` specialists are self-contained inspection passes. They
@@ -73,7 +73,8 @@ core review only when the questions are independent and both inspect stable inpu
 Apply project-specific review rules when selecting and assigning passes. Reuse
 completed analysis that still applies to the current scope and code snapshot.
 
-Load only selected skills and relevant references. Resolve paths through the skill
+Check the project's own skill directory for optional framework guides. If absent,
+use the core review for those questions. Load only selected skills and relevant references. Resolve paths through the skill
 catalog or shared discovery directory. Missing guidance is a named coverage limit:
 continue the core review, report the incomplete specialist pass and do not install
 packages automatically. Neither external scripts nor additional vendor suites are

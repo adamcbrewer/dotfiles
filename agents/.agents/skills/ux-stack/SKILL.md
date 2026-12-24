@@ -1,6 +1,6 @@
 ---
 name: ux-stack
-description: Coordinate UX planning, implementation or review when asked to use the UX stack. Select usability, visual-design and web-interface guidance for the requested stage and return one prioritised result.
+description: Coordinate UX planning, implementation or review when asked to use the UX stack. Select usability and visual design guidance for the requested stage and return one prioritised result.
 metadata:
   source: local
 ---
@@ -48,7 +48,6 @@ passes fit and why. Revisit selection when the task changes.
 | --- | --- | --- |
 | `ux-heuristics-audit` | Evaluating a proposed or existing user flow, feedback, navigation, error prevention or recovery. | After a concrete flow exists; before dependent visual decisions. For new work, first outline the steps and material states. |
 | `frontend-design` | Creating or deliberately changing visual hierarchy, composition, typography or identity; critiquing affected visual choices. | After usability constraints, before visual implementation. Preserve existing tokens/components and the brief; novelty alone is not an improvement. Skip for behaviour-only fixes. |
-| `web-design-guidelines` | Planning or reviewing web interactions, accessibility, forms, focus, responsiveness or other affected web implementation. | Use relevant rules as planning constraints; run its file-based audit only when source exists. Skip web-specific rules for native UI. |
 | `ui-ux-pro-max` | A specific unresolved pattern, chart, palette, typography or platform decision would benefit from reference options. | At the decision it informs, before choosing or building. Use focused local searches; skip when existing requirements or the design system already settle the question. |
 
 Resolve selected skills by name through shared discovery. Read each complete
@@ -58,7 +57,7 @@ Resolve scripts relative to the installed skill directory, not the working
 directory or a presumed harness-specific environment variable.
 
 A missing selected skill leaves that pass incomplete. Continue independent work
-and report the gap; use the pinned setup only when installation is authorised.
+and report the gap.
 Do not quietly substitute general knowledge and claim the skill ran.
 
 This stack owns selection, ordering, scope and the combined report. Project rules,
@@ -95,12 +94,9 @@ after fixes.
 
 ### Review
 
-Assess the affected journey with heuristics first, then apply visual critique
-where relevant and the web file audit where source is available. Independent
-checks can share a stable snapshot; their order must still respect dependencies.
-Preserve concrete source locations when combining vendor outputs. Fetch Vercel's
-current rules as its skill requires, and report an unavailable fetch as a coverage
-limit. Use the same `verify-change` handoff when execution is justified within the
+Assess the affected journey with heuristics first, then review visual choices
+where relevant. Cite the source locations that support each finding. Use the
+same `verify-change` handoff when execution is justified within the
 review scope. In the default review-and-fix mode, apply confirmed in-scope repairs
 through the coordinator, then recheck only affected paths. Explicit review-only
 runs return findings and proposed checks. Inspection-only passes need no extra

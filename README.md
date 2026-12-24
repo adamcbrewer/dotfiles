@@ -127,25 +127,36 @@ Automatic tool installation is disabled, and the local default is a 7-day releas
 ### Shared agent skills
 
 I keep my own skills in `agents/.agents/skills/`. Stow links each folder into
-`~/.agents/skills/`, so OpenCode and Codex use the same copy. Vendor skills and
-Omarchy's links live alongside them. OpenCode commands and agents stay in its
+`~/.agents/skills/`, so OpenCode and Codex use the same copy. Omarchy and
+Superwhisper links live alongside them. OpenCode commands and agents stay in its
 config and load the shared skills by name.
 
 In Codex, use `$<skill-name> <request>`. In OpenCode, ask for the skill by name
 or use an existing `/command`. For example, `$redesign-from-first-principles`
 and `/redesign-from-first-principles` reach the same skill.
 
-The shared `diff-explainer` includes logic-flow diagrams. See the
-[mention-triggered GitHub workflow experiment](docs/github-diff-explainer.md)
-to try it in a project using the connected Codex integration.
-
-After stowing `bin` and `agents`, run `sync-opencode-skills` to restore
-vetted vendor versions. The script pins its CLI and source commits, follows
-[npm security guidance](https://github.com/lirantal/npm-security-best-practices),
-and removes only entries it previously managed. Vendor files and install state
-stay outside Git. Review the full package before adding a skill or changing a pin.
+Community skills live alongside my own as local copies with source links and
+licences. Stowing `agents` makes them available. To update one, compare its
+recorded revision with the proposed revision, review the changes and commit
+the files you want to keep. On an older installation, move any conflicting
+skill directories outside discovery before stowing. Keep any local edits.
 
 See [shared setup and checks](docs/shared-agent-skills.md).
+
+### Local browser automation
+
+The optional `browser-tools` package pins the agent-browser CLI separately from
+its skill. Keep the install directory real so npm leaves dependencies outside Git.
+After reviewing the pinned package, restore it with the lockfile and lifecycle
+scripts disabled, following [npm security best practices](https://github.com/lirantal/npm-security-best-practices).
+
+```sh
+stow --no-folding -t ~ browser-tools
+npm ci --ignore-scripts --prefix "$HOME/.local/share/opencode-browser-tools"
+```
+
+The launcher checks the installed version against both manifests before use.
+Use the local launcher even if upstream instructions suggest a global install.
 
 ### Shared agent instructions
 
@@ -197,7 +208,7 @@ cat _nostow/vscode-ext/extensions.txt | xargs -L 1 code --install-extension
 | `zed` | `~/.config/zed/{settings,keymap,snippets}` |
 | `gh` | `~/.config/gh/config.yml` |
 | `agents` | `~/.agents/skills/<name>/`, `~/.agents/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.config/opencode/AGENTS.md` |
-| `opencode` | `~/.config/opencode/{opencode.json,cli.json,agents/,commands/,plugins/}` |
+| `opencode` | `~/.config/opencode/{opencode.json,cli.json,commands/,plugins/}` |
 | `herdr` | `~/.config/herdr/config.toml` |
 | `omarchy` | `~/.config/omarchy/shell.json`, `~/.config/omarchy/hooks/post-boot.d/10-audio-volume` |
 | `hypr` | `~/.config/hypr/{hyprland.lua,looknfeel.lua}` |

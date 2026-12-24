@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+tools="$HOME/.local/share/opencode-browser-tools"
+package="$tools/node_modules/agent-browser"
+node -e '
+  const [root, pkg] = process.argv.slice(1);
+  const expected = require(root + "/package.json").dependencies["agent-browser"];
+  const locked = require(root + "/package-lock.json").packages["node_modules/agent-browser"];
+  const installed = require(pkg + "/package.json");
+  if (!expected || expected !== locked.version || installed.name !== "agent-browser" || installed.version !== expected) {
+    console.error("agent-browser version mismatch. Restore the locked package before using it.");
+    process.exit(1);
+  }
+' "$tools" "$package"
+exec node "$package/bin/agent-browser.js" "$@"
