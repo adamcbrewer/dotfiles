@@ -1,0 +1,7 @@
+{
+  "name": "opencode-browser-tools",
+  "private": true,
+  "dependencies": {
+    "agent-browser": "0.38.1"
+  }
+}

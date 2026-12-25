@@ -1,86 +1,21 @@
-## Overview
+# Working on these dotfiles
 
-- Personal dotfiles managed with GNU Stow.
-- Each package directory mirrors the target structure in `$HOME`.
-- Making changes to files stowed in this project should be done within this project, not in the user's home directory (because the files are symlinked).
+Edit files in this checkout. GNU Stow links them into `$HOME`, so editing a
+linked file there also changes the repository. Each package mirrors the paths
+under `$HOME`.
 
-## Structure
+See the [README](README.md#installation) for setup and the
+[package list](README.md#packages) for target paths. Preview Stow changes
+before applying them. Preserve local settings when a regular file conflicts
+with a link. Keep generated files and secrets outside Git.
 
-```
-dotfiles/
-├── fish/           # -> ~/.config/fish/{config.fish,fish_plugins}
-├── git/            # -> ~/.gitconfig, ~/.editorconfig, ~/.gitignore, ~/.gitattributes
-├── tmux/           # -> ~/.tmux.conf
-├── vim/            # -> ~/.vimrc, ~/.vim/
-├── starship/       # -> ~/.config/starship.toml
-├── bin/            # -> ~/.local/bin/
-├── node/           # -> ~/.npmrc, ~/.yarnrc, ~/.bunfig.toml, ~/.config/{pnpm/config.yaml,aube/config.toml}
-├── mise/           # -> ~/.config/mise/config.toml
-├── vscode/         # -> ~/.config/Code/User/{settings,keybindings,snippets}
-├── zed/            # -> ~/.config/zed/{settings,keymap,snippets}
-├── gh/             # -> ~/.config/gh/config.yml
-├── agents/         # -> ~/.agents/{AGENTS.md,skills/} and harness instruction links
-├── opencode/       # -> ~/.config/opencode/{opencode.json,cli.json,agents/,commands/,plugins/}
-├── herdr/          # -> ~/.config/herdr/config.toml
-├── omarchy/        # -> ~/.config/omarchy/shell.json
-├── hypr/           # -> ~/.config/hypr/{hyprland.lua,looknfeel.lua}
-├── hypr-desktop/   # -> ~/.config/hypr/input.lua
-├── hypr-laptop/    # -> ~/.config/hypr/input.lua
-└── _nostow/        # NOT stowed (backups, reference files)
-```
+Keep the Fish and GitHub CLI config directories real. Use `--no-folding` for
+`fish` and `gh` so Stow links individual files and leaves runtime state local.
 
-## Dependencies
-
-- stow, fish, tmux, vim, zoxide, starship, gh, mise
-- Optional Node security tools: npq, sfw
-- Optional: VS Code, Zed, Claude Code, OpenCode, Herdr
-
-## Stow Commands
-
-```sh
-cd ~/localhost/dotfiles
-
-# Install packages without generated runtime state
-stow -t ~ git tmux vim starship bin node mise vscode zed opencode
-
-# Share instructions and personal skills; keep discovery directories real
-mkdir -p ~/.agents/skills ~/.codex ~/.claude ~/.config/opencode
-stow -t ~ agents
-
-# Keep generated Fish, GitHub CLI, Herdr, Omarchy, and Hyprland state outside the repository
-mkdir -p ~/.config/{fish,gh,herdr,hypr,omarchy}
-stow --no-folding -t ~ fish gh herdr
-
-# Share shell settings; plugins are stowed from the private omarchy-plugins repo
-stow --no-folding -t ~ omarchy
-
-# Machine-specific settings plus portable Hyprland overrides
-stow --no-folding -t ~ hypr hypr-laptop
-
-# Remove a package
-stow -t ~ -D fish
-
-# Dry run
-stow -t ~ -n -v fish
-```
-
-## Post-Install
-
-- Fish: Install fisher, then `fisher update` to install plugins
-- Tmux: Clone TPM to `~/.tmux/plugins/tpm`, then `prefix + I`
-- Git: Set user.name and user.email
-- Mise: Run `mise install` after stowing `mise`
-- Shared skills: Run `sync-opencode-skills` after stowing `bin` and `agents`; stow `opencode` for its native commands and agents
-- Herdr: Install Herdr and OpenCode, then run `herdr integration install opencode` after stowing `opencode`
-
-## Theme
-
-Catppuccin Mocha across starship and tmux.
-
-## Omarchy And Hyprland Ownership
+## Omarchy and Hyprland
 
 `hypr` owns portable `hyprland.lua` and `looknfeel.lua` overrides.
-`hypr-desktop` owns the desktop's `input.lua`; `hypr-laptop` owns this laptop's
+`hypr-desktop` owns the desktop's `input.lua` and `bindings.lua`; `hypr-laptop` owns this laptop's
 `input.lua`. Leave `monitors.lua` unmanaged and local to each machine.
 
 The `omarchy` package owns the shared `~/.config/omarchy/shell.json` and the
@@ -106,19 +41,16 @@ include machine-specific packages without first confirming the target machine.
 Never install `hypr-desktop` and `hypr-laptop` together because they target the
 same path.
 
-## Herdr Integration Ownership
+## Browser tools and Herdr
 
-The `herdr` Stow package owns only `~/.config/herdr/config.toml`. Create `~/.config/herdr` first and use `stow --no-folding -t ~ herdr` so Herdr's logs, sockets, session state, and release state remain outside the repository. Herdr's OpenCode integration is generated separately by `herdr integration install opencode` in the stowed OpenCode plugin directory. The generated `herdr-agent-state.js` is ignored by Git, may be overwritten when Herdr installs or updates the integration, and must not be edited as repository-owned configuration.
+Use `--no-folding` for `browser-tools` and `herdr`. Keep `node_modules` and
+Herdr runtime state outside Git. The `herdr` package manages only
+`~/.config/herdr/config.toml`. Leave generated OpenCode integration files alone.
 
-Install both Herdr and OpenCode before running the integration command. Run the same command to reinstall or refresh the integration.
-
-OpenCode terminal preferences live in the stowed `cli.json`. Herdr owns the
-generated `herdr-tui-session.js` and `herdr-opencode/tui.js` outside Git; both
-are required by its v2 TUI integration. After refreshing the integration,
-preserve any new settings and restore the `cli.json` Stow link if the installer
-replaced it. Restart the OpenCode TUI to load the updated integration.
-The notification plugin owns custom sounds; `cli.json` disables built-in
-attention sounds to avoid duplicate playback.
+Follow the [agent setup guide](docs/shared-agent-skills.md) when restoring
+the browser CLI or refreshing Herdr. Preserve new settings before restoring
+the `cli.json` link. Keep built-in attention sounds disabled because the
+notification plugin plays its own sounds.
 
 ## Shared instructions
 
@@ -134,27 +66,18 @@ Keep personal skills in `agents/.agents/skills/`. Stow links each whole
 package into `~/.agents/skills/` for OpenCode and Codex. Keep `~/.agents` and its
 `skills` directory real. The source directory is the list of personal skills.
 
-The skills CLI owns vendor packages; Omarchy owns its system links. Keep their
-names separate from personal skills. Before adding one, check existing links,
-the vendor manifest, lockfile and managed-name state. Use only the shared
-discovery path, without a second copy in OpenCode's skill directory.
+Keep reviewed community copies with the personal skills. Record the source
+commit and retain the licence and attribution. Update manually through Git.
+Keep Omarchy and Superwhisper links separate. Check existing paths for name
+collisions before adding skills. Keep project guidance in the owning checkout.
 
 OpenCode owns its commands, agents, models and permissions. Load shared skills
 by name; keep workflow defaults in the skill. For setup or invocation changes,
 read `docs/shared-agent-skills.md`.
 
-`bin/.local/bin/sync-opencode-skills` lists the vendor skills and pins the CLI
-version and source commits. It removes only skills it previously managed.
-Keep vendor content, `~/.agents/.skill-lock.json`, and
-`${XDG_STATE_HOME:-$HOME/.local/state}/sync-opencode-skills/` outside Stow and Git.
-
-Go/Rust stacks keep decisions and edits in the main conversation and delegate
-independent work. Follow their routing tables and `SETUP.md` caveats. Go's
-project-layout skill is for new projects only. Rust's setup records the Actionbook
-licence caveat. Go, Rust, UX and review stacks finish with the reporting contract in
-`agents/.agents/references/stack-report.md`. `verify-change` provides their common
-verification handoff when checks are justified; reports stay in the conversation
-unless persistent evidence is requested or required by the project.
+The review stack follows the reporting guidance in
+`agents/.agents/references/stack-report.md`. `verify-change` covers checks when needed.
+Keep reports in the conversation unless the user or project needs a saved copy.
 
 The pinned `security-review` has JavaScript, Python and Docker guides. Its named
 Go, Rust, Java, Kubernetes, Terraform, CI/CD and cloud guides are missing upstream;
@@ -168,11 +91,11 @@ unexpected file/network access, excessive permissions, secret exposure, prompt
 injection and conflicts with project rules. Registry badges don't replace review.
 
 For vendor updates, compare both revisions and repeat the review before changing
-the pinned SHA. Keep floating branches, tags and `@latest` out of the manifest.
+the pinned SHA. Keep floating branches, tags and `@latest` out of source pins.
 For personal updates, preserve the `source` header and licences, restore the
 header if upstream removes it, and remove obsolete files, folders and references.
 
-## Package Vetting
+## Package vetting
 
 Prefer packages in this order: Omarchy-curated packages from official Arch repositories, verified Flatpaks, then AUR packages. Vet every package before installation, including packages listed or recommended by Omarchy; curation is not a substitute for review.
 
@@ -185,12 +108,4 @@ context, use native subagent tools and pass the skill paths or instructions.
 
 - `code-review` and `test-analyzer`: prefer delegated analysis and checks.
 - `simplify`: prefer a separate editing pass, then review and verify its changes.
-- `grill-me` and `retro`: keep user discussion in the main conversation. Run a
-  retrospective only when requested.
-- Go/Rust stacks: select skills from task/code evidence; keep decisions and edits
-  in the main conversation. Delegate independent research, planning and checks.
-- Architecture reviews: delegate research and alternative designs; keep the
-  report and grilling in the main conversation.
-- `grilling`: delegate fact-finding; keep decisions and questions in the main conversation.
-- `jellyfin-organiser`: delegate metadata research; keep file moves and
-  verification in the main conversation.
+- `grilling`: delegate fact-finding and keep decisions and questions in the main conversation.
