@@ -207,6 +207,7 @@ cat _nostow/vscode-ext/extensions.txt | xargs -L 1 code --install-extension
 | `vscode` | `~/.config/Code/User/{settings,keybindings,snippets}` |
 | `zed` | `~/.config/zed/{settings,keymap,snippets}` |
 | `gh` | `~/.config/gh/config.yml` |
+| `browser-tools` (optional) | `~/.local/bin/agent-browser`, `~/.local/share/opencode-browser-tools/package{,-lock}.json` |
 | `agents` | `~/.agents/skills/<name>/`, `~/.agents/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.config/opencode/AGENTS.md` |
 | `opencode` | `~/.config/opencode/{opencode.json,cli.json,commands/,plugins/}` |
 | `herdr` | `~/.config/herdr/config.toml` |

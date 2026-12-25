@@ -152,10 +152,9 @@ OpenCode owns its commands, agents, models and permissions. Load shared skills
 by name; keep workflow defaults in the skill. For setup or invocation changes,
 read `docs/shared-agent-skills.md`.
 
-UX and review stacks finish with the reporting contract in
-`agents/.agents/references/stack-report.md`. `verify-change` provides their common
-verification handoff when checks are justified; reports stay in the conversation
-unless persistent evidence is requested or required by the project.
+The review stack follows the reporting guidance in
+`agents/.agents/references/stack-report.md`. `verify-change` covers checks when needed.
+Keep reports in the conversation unless the user or project needs a saved copy.
 
 The pinned `security-review` has JavaScript, Python and Docker guides. Its named
 Go, Rust, Java, Kubernetes, Terraform, CI/CD and cloud guides are missing upstream;

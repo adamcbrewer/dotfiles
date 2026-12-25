@@ -5,8 +5,8 @@ description: Plan or execute scoped checks and return verification evidence. Use
 
 # Verify change
 
-Use this as the common verification handoff from Go, Rust, UX and review stacks,
-or for a standalone verification request. The existing coordinator owns scope,
+Use this for a standalone check or when a workflow delegates verification.
+The existing coordinator owns scope,
 skill selection, repairs and the final report. An assigned verifier returns its
 results to that coordinator without starting another stack or invoking analysis
 helpers. Report deeper diagnostic needs for the coordinator to assign separately.
