@@ -4,25 +4,11 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
 ## Dependencies
 
-Install these before stowing:
+Install Git, GNU Stow, Fish, tmux, Vim, zoxide, Starship, GitHub CLI and
+mise before using their packages. Omarchy includes mise. See the
+[Node security guide](docs/node-security.md) for optional package safeguards.
 
-```sh
-# Core
-sudo apt install stow fish tmux vim zoxide
-
-# Starship prompt
-curl -sS https://starship.rs/install.sh | sh
-
-# GitHub CLI
-sudo apt install gh
-
-# Omarchy includes Mise for Node.js and tool version management
-
-# Optional Node package install hardening tools
-npm install -g npq sfw
-```
-
-Optional (for respective packages):
+Optional applications
 - [VS Code](https://code.visualstudio.com/)
 - [Zed](https://zed.dev/)
 - [Claude Code](https://claude.ai/code)
@@ -31,28 +17,34 @@ Optional (for respective packages):
 
 ## Installation
 
+Choose the packages you use. On an existing machine, preview changes with
+`stow -n -v -t ~ agents`. If an old skill folder conflicts with a link, move
+it outside the skills directory and keep any local edits.
+
 ```sh
 # Clone
-git clone <repo> ~/localhost/dotfiles
+git clone https://github.com/adamcbrewer/dotfiles.git ~/localhost/dotfiles
 cd ~/localhost/dotfiles
 
-# Stow packages without generated runtime state
-stow -t ~ git tmux vim starship bin node mise vscode zed opencode
+# Keep configuration and skill directories outside the checkout
+mkdir -p ~/.agents/skills ~/.codex ~/.claude ~/.config/{opencode,fish,gh,herdr,hypr,omarchy}
 
-# Shared instructions and skills; keep discovery directories real
-mkdir -p ~/.agents/skills ~/.codex ~/.claude ~/.config/opencode
+# Link the packages you use
+stow -t ~ git tmux vim starship bin node mise vscode zed opencode
 stow -t ~ agents
 
 # Keep generated Fish, GitHub CLI, Herdr, Omarchy, and Hyprland state outside the repository
-mkdir -p ~/.config/{fish,gh,herdr,hypr,omarchy}
 stow --no-folding -t ~ fish gh herdr
 
 # Share shell settings; plugins are stowed from the private omarchy-plugins repo
 stow --no-folding -t ~ omarchy
 
-# This laptop's settings plus shared Hyprland overrides
-stow --no-folding -t ~ hypr hypr-laptop
+# Shared Hyprland overrides
+stow --no-folding -t ~ hypr
 ```
+
+For machine-specific input settings, choose the matching package in
+[Omarchy and Hyprland](#omarchy-and-hyprland).
 
 ## Post-Install Setup
 
@@ -124,73 +116,32 @@ mise install
 
 Automatic tool installation is disabled, and the local default is a 7-day release cooldown. Omarchy-managed tools explicitly override that cooldown to zero; Claude, Codex and OpenCode also check for updates when launched, at most once every four hours. Paranoid mode requires reviewed project configs to be explicitly trusted again after changes. Project `mise.toml` files belong in their projects. Keep machine-specific `mise.local.toml` files untracked.
 
-### Shared agent skills
-
-I keep my own skills in `agents/.agents/skills/`. Stow links each folder into
-`~/.agents/skills/`, so OpenCode and Codex use the same copy. Omarchy and
-Superwhisper links live alongside them. OpenCode commands and agents stay in its
-config and load the shared skills by name.
-
-In Codex, use `$<skill-name> <request>`. In OpenCode, ask for the skill by name
-or use an existing `/command`. For example, `$redesign-from-first-principles`
-and `/redesign-from-first-principles` reach the same skill.
-
-Community skills live alongside my own as local copies with source links and
-licences. Stowing `agents` makes them available. To update one, compare its
-recorded revision with the proposed revision, review the changes and commit
-the files you want to keep. On an older installation, move any conflicting
-skill directories outside discovery before stowing. Keep any local edits.
-
-See [shared setup and checks](docs/shared-agent-skills.md).
-
-### Local browser automation
-
-The optional `browser-tools` package pins the agent-browser CLI separately from
-its skill. Keep the install directory real so npm leaves dependencies outside Git.
-After reviewing the pinned package, restore it with the lockfile and lifecycle
-scripts disabled, following [npm security best practices](https://github.com/lirantal/npm-security-best-practices).
-
-```sh
-stow --no-folding -t ~ browser-tools
-npm ci --ignore-scripts --prefix "$HOME/.local/share/opencode-browser-tools"
-```
-
-The launcher checks the installed version against both manifests before use.
-Use the local launcher even if upstream instructions suggest a global install.
-
-### Shared agent instructions
-
-Edit `agents/.agents/AGENTS.md` for personal conventions shared
-across projects. Stow exposes this one file at `~/.agents/AGENTS.md` and links
-the harness discovery paths to it:
-
-- Codex: `~/.codex/AGENTS.md`
-- Claude Code: `~/.claude/CLAUDE.md`
-- OpenCode: `~/.config/opencode/AGENTS.md`
-
-The shared path is our source convention; each harness loads its own entrypoint.
-Use fresh sessions after changes. Repository-specific rules stay in each
-project's root `AGENTS.md`.
-
-These entrypoints follow the [Codex instructions documentation](https://learn.chatgpt.com/docs/agent-configuration/agents-md),
-[Claude Code memory documentation](https://code.claude.com/docs/en/memory), and
-[OpenCode instructions documentation](https://opencode.ai/v2/docs/instructions/).
-
-### Herdr
-
-Install Herdr and OpenCode before setting up the integration. The `herdr` Stow package manages only Herdr's `config.toml`; use `stow --no-folding -t ~ herdr` so runtime state stays outside the repository. Install or reinstall the separate Herdr-generated OpenCode integration after stowing `opencode`:
-
-```sh
-herdr integration install opencode
-```
-
-This command generates `herdr-agent-state.js` in OpenCode's plugin directory. Herdr owns and may overwrite that file, so it is ignored by Git and should not be edited as repository-owned configuration.
-
 ### VS Code Extensions (optional)
 
 ```sh
 cat _nostow/vscode-ext/extensions.txt | xargs -L 1 code --install-extension
 ```
+
+## Agent instructions and skills
+
+| What you want to change | Where to edit |
+| --- | --- |
+| Personal preferences across Codex, Claude Code and OpenCode | [Shared instructions](agents/.agents/AGENTS.md) |
+| Rules for working on these dotfiles | [Repository instructions](AGENTS.md) |
+| Shared skills and their reference files | [Skill folders](agents/.agents/skills/) |
+| OpenCode shortcuts | [Commands](opencode/.config/opencode/commands/) |
+
+Stowing `agents` links each skill into `~/.agents/skills/`. Codex and OpenCode
+use the same copy. For example, use `$redesign-from-first-principles` in Codex
+or `/redesign-from-first-principles` in OpenCode.
+
+Community skills are local copies with source links and licences. To update
+one, compare the recorded revision with the proposed version, review the
+changes and commit the files you want to keep.
+
+See the [agent setup guide](docs/shared-agent-skills.md) for instruction paths,
+skill invocation, [browser automation](docs/shared-agent-skills.md#local-browser-automation)
+and [Herdr integration](docs/shared-agent-skills.md#herdr-and-opencode).
 
 ## Packages
 
